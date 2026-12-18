@@ -8,7 +8,7 @@
 3. **Spaces & Haptics Public API Limits:**
    - macOS exposes no public direct Spaces API; Spaces actions dispatch standard Mission Control / `⌃←` / `⌃→` / `⌃↓` / `F11` shortcuts.
    - TrackControl uses AppKit `NSHapticFeedbackManager.defaultPerformer` best-effort feedback rather than forcing private `MTActuator` global haptic patterns.
-4. **Live Hardware Validation Pending Outside Sandbox:**
-   - Inside the automated agent sandbox, `MTDeviceCreateList()` returns `0` devices and `AXIsProcessTrusted()`/`CGPreflightListenEventAccess()` return `0`; physical MacBook Air trackpad validation requires launching `dist/TrackControl.app` interactively in a normal macOS user session with permissions granted.
+4. **Automated CI vs Interactive Hardware Validation:**
+   - Inside automated sandboxes/CI runners, `MTDeviceCreateList()` returns `0` devices and `AXIsProcessTrusted()`/`CGPreflightListenEventAccess()` return `0`; automated CI tests validate the engine deterministically via synthetic frame sequences, while physical built-in trackpad behavior is verified interactively on `macOS 27.0` (`arm64`) with permissions granted.
 5. **V1 Scope Boundaries:**
    - Built-in Apple Silicon MacBook trackpads only (no external Magic Trackpad, Magic Mouse, third-party mice, or Intel Macs), rectangular zones only, sequential automations without conditionals/loops, and offline local-only storage.

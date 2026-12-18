@@ -18,6 +18,7 @@ TrackControl (`1.0.0`, `com.trackcontrol.TrackControl`) is a native Swift 6 / Sw
 ## 4. Verification Results
 - **Automated Tests:** **29 / 29 passed (0 failures)** across `Phase1CoreTests` (16), `Phase2ApplicationTests` (7), and `Phase3ProductionTests` (6).
 - **UI Screenshots Inspected:** Dark & Light Live Diagnostic Monitor, Overview, Trackpad Editor, Gesture Manager, Action Library, Profiles, Conflict Manager, Onboarding Step 1 & Step 7 (Touch & Click Verification), Automations, and Presets & Backup.
-- **Measured Processing Benchmark:** `10,000` frames processed in `0.0738s` (`0.00738 ms/frame`, 1,000 recognized gestures).
+- **Measured Processing Benchmark:** `10,000` frames processed in `0.0737s` (`0.00737 ms/frame`, 1,000 recognized gestures).
 - **Release Packaging:** `./Scripts/package_release.sh` built `dist/TrackControl.app` (`arm64`, Hardened Runtime) and verified `dist/TrackControl-1.0.0-arm64.dmg` (`2.0 MB`, `hdiutil verify` CRC32 valid).
-- **Manual Hardware & Instruments Validation:** Marked **Pending** interactive user launch outside the sandbox (see [Docs/TESTING.md](TESTING.md) and [Docs/PERFORMANCE.md](PERFORMANCE.md)).
+- **Interactive Hardware Validation:** Verified on the target Apple Silicon MacBook (`macOS 27.0`) outside the sandbox with Accessibility (`AX: On`) and Input Monitoring (`Input: On`) granted (`Built-in trackpad ready`, live click-zone highlight, Center native preservation, resting-thumb guard, Emergency Disable).
+- **Instruments Profiling:** Live Xcode Instruments Time Profiler / Allocations session remains **Pending** manual profiling (see [Docs/PERFORMANCE.md](PERFORMANCE.md)).

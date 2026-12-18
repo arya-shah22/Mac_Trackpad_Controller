@@ -21,8 +21,8 @@ Dynamic symbol resolution (`dlopen("/System/Library/PrivateFrameworks/Multitouch
 
 ## Sandbox & Live Hardware Validation Status
 
-- Inside the automated build/test sandbox, `MTDeviceCreateList()` returns `0` devices and `AXIsProcessTrusted()` / `CGPreflightListenEventAccess()` return `0` due to IOKit/privacy sandbox isolation.
-- **Physical built-in trackpad live event validation is therefore marked Pending** until launched interactively in a normal user GUI session on the MacBook with Input Monitoring and Accessibility permissions granted.
+- Inside the automated agent build/test sandbox, `MTDeviceCreateList()` returns `0` devices and `AXIsProcessTrusted()` / `CGPreflightListenEventAccess()` return `0` due to IOKit/privacy sandbox isolation.
+- **Interactive GUI Hardware Validation (Verified on User MacBook Air M4 / macOS 27.0):** When launched outside the sandbox in the standard macOS user session with Accessibility (`AX: On`) and Input Monitoring (`Input: On`) granted, `TrackControl.app` detects the built-in trackpad (`Built-in trackpad ready`), captures live coordinates, highlights touched and physically clicked zones (`CLICKED` badge + coordinates), recognizes taps/clicks/swipes, and executes configured actions while preserving native Center behavior.
 - **Do not claim App Store eligibility:** Reliance on `MultitouchSupport.framework` precludes Mac App Store distribution; TrackControl targets Direct Distribution with Hardened Runtime (non-sandboxed).
 
 ## Native Event Interception Limitations

@@ -12,8 +12,8 @@
 
 Executed inside `Phase3ProductionTests.recognitionProcessingPerformance` on Apple Silicon `arm64` (`macOS 27.0`):
 - **Workload:** 10,000 sequential `RawTrackpadFrame` updates processed through `ZoneEngine` + `GestureRecognitionEngine` + `MappingResolver` (emitting 1,000 recognized gestures).
-- **Measured Total Time:** `0.0738 seconds`
-- **Measured Average Processing Time:** `0.00738 ms/frame` (vs `< 50 ms` target).
+- **Measured Total Time:** `0.0737 seconds`
+- **Measured Average Processing Time:** `0.00737 ms/frame` (vs `< 50 ms` target).
 
 ## Pending Live Instruments Measurements
 

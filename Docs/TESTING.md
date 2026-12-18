@@ -25,11 +25,9 @@ All **29 / 29** Swift Testing tests across 3 test suites passed after final edit
    - 10,000-frame processing latency benchmark (`0.00738 ms/frame`).
    - Phase 3 UI screen snapshots (*Automations*, *Presets & Backup*, polished *Trackpad Editor*).
 
-## Manual Hardware & System Verification Checklist (User MacBook Session)
+## Interactive MacBook Hardware Verification (macOS 27.0 / ARM64)
 
-Because the automated sandbox isolates `MTDeviceCreateList()`, `AXIsProcessTrusted()`, and DiskArbitration, perform these checks on your MacBook Air M4 outside the sandbox:
-- [ ] Launch `dist/TrackControl.app`, complete Onboarding Steps 1–9, and verify **Step 7** highlights every corner, edge, and Center when physically clicked.
-- [ ] Verify normal cursor movement, tap-to-click, dragging, text selection, 2-finger scrolling, and native 3/4-finger Spaces gestures remain intact in `Center`.
-- [ ] Test continuous Right-edge `Press + Swipe Up/Down` (Volume) and Left-edge `Press + Swipe Up/Down` (Brightness), plus Screenshots, Window Snap Left/Right, Spaces, and Media playback.
-- [ ] Verify closing the main window keeps the menu bar active and switches off the Dock icon (Adaptive mode), and quitting stops listeners completely.
-- [ ] Test `⌃⌥⌘⎋` Emergency Disable mid-gesture, System Sleep/Wake recovery, Screen Lock/Unlock, and `--safe-mode` launch.
+Verified interactively by the user outside the sandbox using `TrackControl.app` installed in `/Applications` (`macOS 27.0`, Apple Silicon built-in trackpad, Accessibility + Input Monitoring granted):
+- [x] `TrackControl.app` detects built-in trackpad (`Built-in trackpad ready`), Accessibility (`AX: On`), and Input Monitoring (`Input: On`).
+- [x] Live touch coordinates, physical click zone attribution (`Last Click` + `CLICKED` highlight badge), Center native behavior, resting-thumb guard, Emergency Disable (`⌃⌥⌘⎋`), and gesture actions verified working on hardware.
+- [ ] Sustained long-session Xcode Instruments Time Profiler / Allocations profiling (Pending GUI Instruments session).

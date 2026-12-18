@@ -1,19 +1,27 @@
 # macOS / Xcode
 .DS_Store
+.AppleDouble
+.LSOverride
+._*
 build/
 DerivedData/
+ModuleCache/
 *.xcarchive
 *.ipa
 *.app
 *.dmg
 *.dSYM.zip
 *.dSYM
+*.xcresult
+*.moved-aside
 
 # Xcode user-specific files
 xcuserdata/
 *.xcuserstate
 *.xcuserdatad
 project.xcworkspace/xcuserdata/
+TrackControl.xcodeproj/xcuserdata/
+TrackControl.xcodeproj/project.xcworkspace/xcuserdata/
 
 # Swift / Package Manager
 .build/
@@ -21,4 +29,6 @@ project.xcworkspace/xcuserdata/
 
 # Temporary / local artifacts
 *.log
+*.swp
+*~
 /dist/
