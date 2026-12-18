@@ -1,0 +1,653 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		844C2331C29B33D46420B183 /* ActionProtocols.swift in TrackControl */ = {isa = PBXBuildFile; fileRef = 2EFAD35AE97B6E3863A54A4E /* ActionProtocols.swift */; };
+		2F323A936F2153FF41695224 /* ActionRegistry.swift in TrackControl */ = {isa = PBXBuildFile; fileRef = E57B6CE76698520DBB6A43BC /* ActionRegistry.swift */; };
+		360D6D3A3E0DA4E7D92B66C8 /* TrackControlApp.swift in TrackControl */ = {isa = PBXBuildFile; fileRef = 6C1891A6F5B70CA1B4DD1574 /* TrackControlApp.swift */; };
+		9F4F718BE68C987B3D236B97 /* NativeEventInterceptor.swift in TrackControl */ = {isa = PBXBuildFile; fileRef = 1A6919C232E644205E42A573 /* NativeEventInterceptor.swift */; };
+		34275AAA946FE54A3CF4C784 /* GestureRecognitionEngine.swift in TrackControl */ = {isa = PBXBuildFile; fileRef = 9DA077C0976EFEE7DACB05FF /* GestureRecognitionEngine.swift */; };
+		1166097F424C71F3526D0503 /* MappingResolver.swift in TrackControl */ = {isa = PBXBuildFile; fileRef = 8B1A3D5D94ADAEE0634CBC6B /* MappingResolver.swift */; };
+		A9C38EEC39B81CA9D122F6F5 /* TrackpadHardwareProvider.swift in TrackControl */ = {isa = PBXBuildFile; fileRef = 3244F1C5305ED54C759F5FCE /* TrackpadHardwareProvider.swift */; };
+		1C1F6B26071786E2BE2392FD /* MultitouchBridgeC.c in TrackControl */ = {isa = PBXBuildFile; fileRef = 008C57C5534AC8318984B4EE /* MultitouchBridgeC.c */; };
+		34DCB72490095556D9BE9669 /* ZoneEngine.swift in TrackControl */ = {isa = PBXBuildFile; fileRef = 9360B046DEA3F86270373C78 /* ZoneEngine.swift */; };
+		C101DF95633F09431706B2B9 /* EngineCoordinator.swift in TrackControl */ = {isa = PBXBuildFile; fileRef = 0A46B7DA404CC8386D2E532D /* EngineCoordinator.swift */; };
+		67AE4FB4624CA8771381FB89 /* LiveDiagnosticView.swift in TrackControl */ = {isa = PBXBuildFile; fileRef = 4B50EDCBC3929F7E3F4D39FB /* LiveDiagnosticView.swift */; };
+		1D2C3B9E6D254096F823EA8D /* TrackpadCanvasView.swift in TrackControl */ = {isa = PBXBuildFile; fileRef = F621F03EB618D07D7B99B5EB /* TrackpadCanvasView.swift */; };
+		157B09ADBEE166641D3BDA2C /* ConfigurationModels.swift in TrackControl */ = {isa = PBXBuildFile; fileRef = B763D724E345139BEB9F9EBC /* ConfigurationModels.swift */; };
+		2A8131336B25BF31841243B2 /* GestureModels.swift in TrackControl */ = {isa = PBXBuildFile; fileRef = A121C3712B510DCB9BA5C28F /* GestureModels.swift */; };
+		DB1CCEBAD3D11C8BAA15B08E /* TrackpadModels.swift in TrackControl */ = {isa = PBXBuildFile; fileRef = 4187F26E3B4BE8235112F085 /* TrackpadModels.swift */; };
+		F2DD8DAE730B4DD4558A2512 /* Assets.xcassets in TrackControl */ = {isa = PBXBuildFile; fileRef = 2F62F2B2AABEB31F2599CF71 /* Assets.xcassets */; };
+		32A322A48F68044B4E735532 /* ConfigurationStore.swift in TrackControl */ = {isa = PBXBuildFile; fileRef = 88C52B4BC4C4D487CCE22DBC /* ConfigurationStore.swift */; };
+		F73E95CE05F47CE78A814768 /* PermissionService.swift in TrackControl */ = {isa = PBXBuildFile; fileRef = 07C09AD6F0B1B6B65B98F3A0 /* PermissionService.swift */; };
+		57131390F0EF7D025113C6E9 /* Logger.swift in TrackControl */ = {isa = PBXBuildFile; fileRef = DA7B25FADB81927AC1903921 /* Logger.swift */; };
+		CF3A61ADA3DD5FA9611FD61C /* Phase1CoreTests.swift in TrackControlTests */ = {isa = PBXBuildFile; fileRef = 6842BC6FAFE3C28FCC2F030E /* Phase1CoreTests.swift */; };
+		7F9AFBF5081DAD52B35B8499 /* TrackControlUITests.swift in TrackControlUITests */ = {isa = PBXBuildFile; fileRef = 326941292FD3306325457E49 /* TrackControlUITests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		C734A60ADA54E5DF18CF1BE9 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C0BEA9B409CA87BDB9249C28 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 02C2203D3444776511D23BCE;
+			remoteInfo = TrackControl;
+		};
+		FC13761A60F236BF24ED76CB /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C0BEA9B409CA87BDB9249C28 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 02C2203D3444776511D23BCE;
+			remoteInfo = TrackControl;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		2EFAD35AE97B6E3863A54A4E /* ActionProtocols.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TrackControl/Actions/ActionProtocols.swift"; sourceTree = "<group>"; };
+		E57B6CE76698520DBB6A43BC /* ActionRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TrackControl/Actions/ActionRegistry.swift"; sourceTree = "<group>"; };
+		6C1891A6F5B70CA1B4DD1574 /* TrackControlApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TrackControl/App/TrackControlApp.swift"; sourceTree = "<group>"; };
+		1A6919C232E644205E42A573 /* NativeEventInterceptor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TrackControl/Core/EventEngine/NativeEventInterceptor.swift"; sourceTree = "<group>"; };
+		9DA077C0976EFEE7DACB05FF /* GestureRecognitionEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TrackControl/Core/GestureEngine/GestureRecognitionEngine.swift"; sourceTree = "<group>"; };
+		8B1A3D5D94ADAEE0634CBC6B /* MappingResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TrackControl/Core/GestureEngine/MappingResolver.swift"; sourceTree = "<group>"; };
+		3244F1C5305ED54C759F5FCE /* TrackpadHardwareProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TrackControl/Core/Hardware/TrackpadHardwareProvider.swift"; sourceTree = "<group>"; };
+		008C57C5534AC8318984B4EE /* MultitouchBridgeC.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "TrackControl/Core/MultitouchBridge/MultitouchBridgeC.c"; sourceTree = "<group>"; };
+		1FA8DC1A0F129AA542907088 /* MultitouchBridgeC.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "TrackControl/Core/MultitouchBridge/MultitouchBridgeC.h"; sourceTree = "<group>"; };
+		9360B046DEA3F86270373C78 /* ZoneEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TrackControl/Core/ZoneEngine/ZoneEngine.swift"; sourceTree = "<group>"; };
+		0A46B7DA404CC8386D2E532D /* EngineCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TrackControl/Features/LiveMonitor/EngineCoordinator.swift"; sourceTree = "<group>"; };
+		4B50EDCBC3929F7E3F4D39FB /* LiveDiagnosticView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TrackControl/Features/LiveMonitor/LiveDiagnosticView.swift"; sourceTree = "<group>"; };
+		F621F03EB618D07D7B99B5EB /* TrackpadCanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TrackControl/Features/LiveMonitor/TrackpadCanvasView.swift"; sourceTree = "<group>"; };
+		B763D724E345139BEB9F9EBC /* ConfigurationModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TrackControl/Models/ConfigurationModels.swift"; sourceTree = "<group>"; };
+		A121C3712B510DCB9BA5C28F /* GestureModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TrackControl/Models/GestureModels.swift"; sourceTree = "<group>"; };
+		4187F26E3B4BE8235112F085 /* TrackpadModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TrackControl/Models/TrackpadModels.swift"; sourceTree = "<group>"; };
+		2F62F2B2AABEB31F2599CF71 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "TrackControl/Resources/Assets.xcassets"; sourceTree = "<group>"; };
+		084CEF4EFC0AB8C003DE3742 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "TrackControl/Resources/Info.plist"; sourceTree = "<group>"; };
+		15A3BDF75F915C859D7CCF25 /* TrackControl-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "TrackControl/Resources/TrackControl-Bridging-Header.h"; sourceTree = "<group>"; };
+		A00D141A9A9CBEBE1E1C3717 /* TrackControl.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "TrackControl/Resources/TrackControl.entitlements"; sourceTree = "<group>"; };
+		88C52B4BC4C4D487CCE22DBC /* ConfigurationStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TrackControl/Services/ConfigurationStore.swift"; sourceTree = "<group>"; };
+		07C09AD6F0B1B6B65B98F3A0 /* PermissionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TrackControl/Services/PermissionService.swift"; sourceTree = "<group>"; };
+		DA7B25FADB81927AC1903921 /* Logger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TrackControl/Utilities/Logger.swift"; sourceTree = "<group>"; };
+		6842BC6FAFE3C28FCC2F030E /* Phase1CoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TrackControlTests/Phase1CoreTests.swift"; sourceTree = "<group>"; };
+		326941292FD3306325457E49 /* TrackControlUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TrackControlUITests/TrackControlUITests.swift"; sourceTree = "<group>"; };
+		7546DF1B78B291138C9C397B /* TrackControl.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TrackControl.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		CCF030EC53D26A1DE7AB81C6 /* TrackControlTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TrackControlTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		3C63DDAD6D9AB45350E544BE /* TrackControlUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TrackControlUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		5463E9F50975DABB35816773 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F8D8F757E8483071CAC10DF7 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7BABEC383FBCB47DDB7A9012 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		13AC0C0E2290E5083E43A951 = {
+			isa = PBXGroup;
+			children = (
+				0A46B7DA404CC8386D2E532D /* EngineCoordinator.swift */,
+				4B50EDCBC3929F7E3F4D39FB /* LiveDiagnosticView.swift */,
+				F621F03EB618D07D7B99B5EB /* TrackpadCanvasView.swift */,
+			);
+			name = "LiveMonitor";
+			sourceTree = "<group>";
+		};
+		13E5DC7672089A8976361075 = {
+			isa = PBXGroup;
+			children = (
+				008C57C5534AC8318984B4EE /* MultitouchBridgeC.c */,
+				1FA8DC1A0F129AA542907088 /* MultitouchBridgeC.h */,
+			);
+			name = "MultitouchBridge";
+			sourceTree = "<group>";
+		};
+		185A0A78C1AB5BA4B053E32C = {
+			isa = PBXGroup;
+			children = (
+				326941292FD3306325457E49 /* TrackControlUITests.swift */,
+			);
+			name = "TrackControlUITests";
+			sourceTree = "<group>";
+		};
+		39481E5AF68DE0D2339860F8 = {
+			isa = PBXGroup;
+			children = (
+				2F62F2B2AABEB31F2599CF71 /* Assets.xcassets */,
+				084CEF4EFC0AB8C003DE3742 /* Info.plist */,
+				15A3BDF75F915C859D7CCF25 /* TrackControl-Bridging-Header.h */,
+				A00D141A9A9CBEBE1E1C3717 /* TrackControl.entitlements */,
+			);
+			name = "Resources";
+			sourceTree = "<group>";
+		};
+		40933912DD8328686B4697A8 = {
+			isa = PBXGroup;
+			children = (
+				88C52B4BC4C4D487CCE22DBC /* ConfigurationStore.swift */,
+				07C09AD6F0B1B6B65B98F3A0 /* PermissionService.swift */,
+			);
+			name = "Services";
+			sourceTree = "<group>";
+		};
+		5151B46607EBC8890D8DFCC2 = {
+			isa = PBXGroup;
+			children = (
+				7546DF1B78B291138C9C397B /* TrackControl.app */,
+				CCF030EC53D26A1DE7AB81C6 /* TrackControlTests.xctest */,
+				3C63DDAD6D9AB45350E544BE /* TrackControlUITests.xctest */,
+			);
+			name = "Products";
+			sourceTree = "<group>";
+		};
+		55E93B929B20C01534EB45CE = {
+			isa = PBXGroup;
+			children = (
+				9360B046DEA3F86270373C78 /* ZoneEngine.swift */,
+			);
+			name = "ZoneEngine";
+			sourceTree = "<group>";
+		};
+		58824C2EDB91EEB26A6184CA = {
+			isa = PBXGroup;
+			children = (
+				2EFAD35AE97B6E3863A54A4E /* ActionProtocols.swift */,
+				E57B6CE76698520DBB6A43BC /* ActionRegistry.swift */,
+			);
+			name = "Actions";
+			sourceTree = "<group>";
+		};
+		8FDF5701D0086405AE6EF5B7 = {
+			isa = PBXGroup;
+			children = (
+				58824C2EDB91EEB26A6184CA /* Actions */,
+				935D888CCF792F657EB64C77 /* App */,
+				D623E2365F644BFB8BB6EF28 /* Core */,
+				D12E0D3BE6D34006E5D7F561 /* Features */,
+				F1564128A70FFEE3BF992ADA /* Models */,
+				39481E5AF68DE0D2339860F8 /* Resources */,
+				40933912DD8328686B4697A8 /* Services */,
+				F8EA7020A41434E0108E4D38 /* Utilities */,
+			);
+			name = "TrackControl";
+			sourceTree = "<group>";
+		};
+		935D888CCF792F657EB64C77 = {
+			isa = PBXGroup;
+			children = (
+				6C1891A6F5B70CA1B4DD1574 /* TrackControlApp.swift */,
+			);
+			name = "App";
+			sourceTree = "<group>";
+		};
+		93E8F9864902D3C98C810166 = {
+			isa = PBXGroup;
+			children = (
+				9DA077C0976EFEE7DACB05FF /* GestureRecognitionEngine.swift */,
+				8B1A3D5D94ADAEE0634CBC6B /* MappingResolver.swift */,
+			);
+			name = "GestureEngine";
+			sourceTree = "<group>";
+		};
+		ABE740538C301B9EA60EFFC3 = {
+			isa = PBXGroup;
+			children = (
+				6842BC6FAFE3C28FCC2F030E /* Phase1CoreTests.swift */,
+			);
+			name = "TrackControlTests";
+			sourceTree = "<group>";
+		};
+		D12E0D3BE6D34006E5D7F561 = {
+			isa = PBXGroup;
+			children = (
+				13AC0C0E2290E5083E43A951 /* LiveMonitor */,
+			);
+			name = "Features";
+			sourceTree = "<group>";
+		};
+		D623E2365F644BFB8BB6EF28 = {
+			isa = PBXGroup;
+			children = (
+				E6EA19975AF7C5453819127D /* EventEngine */,
+				93E8F9864902D3C98C810166 /* GestureEngine */,
+				EF82EC1A2248EB7CFB7F24AF /* Hardware */,
+				13E5DC7672089A8976361075 /* MultitouchBridge */,
+				55E93B929B20C01534EB45CE /* ZoneEngine */,
+			);
+			name = "Core";
+			sourceTree = "<group>";
+		};
+		DF891E785808226D241F246E = {
+			isa = PBXGroup;
+			children = (
+				8FDF5701D0086405AE6EF5B7 /* TrackControl */,
+				ABE740538C301B9EA60EFFC3 /* TrackControlTests */,
+				185A0A78C1AB5BA4B053E32C /* TrackControlUITests */,
+				5151B46607EBC8890D8DFCC2 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		E6EA19975AF7C5453819127D = {
+			isa = PBXGroup;
+			children = (
+				1A6919C232E644205E42A573 /* NativeEventInterceptor.swift */,
+			);
+			name = "EventEngine";
+			sourceTree = "<group>";
+		};
+		EF82EC1A2248EB7CFB7F24AF = {
+			isa = PBXGroup;
+			children = (
+				3244F1C5305ED54C759F5FCE /* TrackpadHardwareProvider.swift */,
+			);
+			name = "Hardware";
+			sourceTree = "<group>";
+		};
+		F1564128A70FFEE3BF992ADA = {
+			isa = PBXGroup;
+			children = (
+				B763D724E345139BEB9F9EBC /* ConfigurationModels.swift */,
+				A121C3712B510DCB9BA5C28F /* GestureModels.swift */,
+				4187F26E3B4BE8235112F085 /* TrackpadModels.swift */,
+			);
+			name = "Models";
+			sourceTree = "<group>";
+		};
+		F8EA7020A41434E0108E4D38 = {
+			isa = PBXGroup;
+			children = (
+				DA7B25FADB81927AC1903921 /* Logger.swift */,
+			);
+			name = "Utilities";
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		02C2203D3444776511D23BCE /* TrackControl */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 77B7F0B11F153C981224DB66 /* Build configuration list for PBXNativeTarget "TrackControl" */;
+			buildPhases = (
+				A78A04E69BE96FAC52D52DE3 /* Sources */,
+				5463E9F50975DABB35816773 /* Frameworks */,
+				DB02808B0319D3CDE626DFDB /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = TrackControl;
+			productName = TrackControl;
+			productReference = 7546DF1B78B291138C9C397B /* TrackControl.app */;
+			productType = "com.apple.product-type.application";
+		};
+		78453CBF0F4AF795D9C51B4B /* TrackControlTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CCE6E5ADEBDE7CE584D3989B /* Build configuration list for PBXNativeTarget "TrackControlTests" */;
+			buildPhases = (
+				5425929E6D6C6174C512D98B /* Sources */,
+				F8D8F757E8483071CAC10DF7 /* Frameworks */,
+				7B8112BB01A46822C0A528AD /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				700D0D09644441F90A5AF90D /* PBXTargetDependency */,
+			);
+			name = TrackControlTests;
+			productName = TrackControlTests;
+			productReference = CCF030EC53D26A1DE7AB81C6 /* TrackControlTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		66B10237568B5B2AB0AE369A /* TrackControlUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 670E18F50CFF1FA5D6C15DE6 /* Build configuration list for PBXNativeTarget "TrackControlUITests" */;
+			buildPhases = (
+				968938D0286FEBB237EABFEE /* Sources */,
+				7BABEC383FBCB47DDB7A9012 /* Frameworks */,
+				877A16FF5400A8229B7A9678 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				7FA4883173A97C5E4A805E8C /* PBXTargetDependency */,
+			);
+			name = TrackControlUITests;
+			productName = TrackControlUITests;
+			productReference = 3C63DDAD6D9AB45350E544BE /* TrackControlUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		C0BEA9B409CA87BDB9249C28 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2700;
+				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+					02C2203D3444776511D23BCE = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					78453CBF0F4AF795D9C51B4B = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = 02C2203D3444776511D23BCE;
+					};
+					66B10237568B5B2AB0AE369A = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = 02C2203D3444776511D23BCE;
+					};
+				};
+			};
+			buildConfigurationList = 3D29D9F3A882C4202964FB56 /* Build configuration list for PBXProject "TrackControl" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = DF891E785808226D241F246E;
+			productRefGroup = 5151B46607EBC8890D8DFCC2 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				02C2203D3444776511D23BCE /* TrackControl */,
+				78453CBF0F4AF795D9C51B4B /* TrackControlTests */,
+				66B10237568B5B2AB0AE369A /* TrackControlUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		DB02808B0319D3CDE626DFDB /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F2DD8DAE730B4DD4558A2512 /* Assets.xcassets in TrackControl */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7B8112BB01A46822C0A528AD /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		877A16FF5400A8229B7A9678 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A78A04E69BE96FAC52D52DE3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				844C2331C29B33D46420B183,
+				2F323A936F2153FF41695224,
+				360D6D3A3E0DA4E7D92B66C8,
+				9F4F718BE68C987B3D236B97,
+				34275AAA946FE54A3CF4C784,
+				1166097F424C71F3526D0503,
+				A9C38EEC39B81CA9D122F6F5,
+				34DCB72490095556D9BE9669,
+				C101DF95633F09431706B2B9,
+				67AE4FB4624CA8771381FB89,
+				1D2C3B9E6D254096F823EA8D,
+				157B09ADBEE166641D3BDA2C,
+				2A8131336B25BF31841243B2,
+				DB1CCEBAD3D11C8BAA15B08E,
+				32A322A48F68044B4E735532,
+				F73E95CE05F47CE78A814768,
+				57131390F0EF7D025113C6E9,
+				1C1F6B26071786E2BE2392FD,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5425929E6D6C6174C512D98B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CF3A61ADA3DD5FA9611FD61C,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		968938D0286FEBB237EABFEE /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7F9AFBF5081DAD52B35B8499,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		700D0D09644441F90A5AF90D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 02C2203D3444776511D23BCE /* TrackControl */;
+			targetProxy = C734A60ADA54E5DF18CF1BE9 /* PBXContainerItemProxy */;
+		};
+		7FA4883173A97C5E4A805E8C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 02C2203D3444776511D23BCE /* TrackControl */;
+			targetProxy = FC13761A60F236BF24ED76CB /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		855D4B0C75ECD556474FD8F5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = "NO";
+				ARCHS = "arm64";
+				CLANG_ENABLE_MODULES = "YES";
+				CLANG_ENABLE_OBJC_ARC = "YES";
+				COPY_PHASE_STRIP = "NO";
+				DEBUG_INFORMATION_FORMAT = "dwarf";
+				ENABLE_TESTABILITY = "YES";
+				ENABLE_USER_SCRIPT_SANDBOXING = "YES";
+				GCC_OPTIMIZATION_LEVEL = "0";
+				MACOSX_DEPLOYMENT_TARGET = "26.0";
+				ONLY_ACTIVE_ARCH = "YES";
+				SDKROOT = "macosx";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = "complete";
+				SWIFT_VERSION = "6.0";
+			};
+			name = Debug;
+		};
+		4E74312DBBD620AE1CB5D771 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = "NO";
+				ARCHS = "arm64";
+				CLANG_ENABLE_MODULES = "YES";
+				CLANG_ENABLE_OBJC_ARC = "YES";
+				COPY_PHASE_STRIP = "NO";
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = "NO";
+				ENABLE_USER_SCRIPT_SANDBOXING = "YES";
+				MACOSX_DEPLOYMENT_TARGET = "26.0";
+				SDKROOT = "macosx";
+				SWIFT_COMPILATION_MODE = "wholemodule";
+				SWIFT_STRICT_CONCURRENCY = "complete";
+				SWIFT_VERSION = "6.0";
+			};
+			name = Release;
+		};
+		C64445A706355AD424B561C0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon";
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "AccentColor";
+				CODE_SIGN_ENTITLEMENTS = "TrackControl/Resources/TrackControl.entitlements";
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = "Manual";
+				COMBINE_HIDPI_IMAGES = "YES";
+				CURRENT_PROJECT_VERSION = "1";
+				ENABLE_HARDENED_RUNTIME = "YES";
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/TrackControl/Core/MultitouchBridge",
+				);
+				INFOPLIST_FILE = "TrackControl/Resources/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = "1.0.0";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.trackcontrol.TrackControl";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_OBJC_BRIDGING_HEADER = "TrackControl/Resources/TrackControl-Bridging-Header.h";
+			};
+			name = Debug;
+		};
+		D7262BE92F733B7F01C519EC /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon";
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "AccentColor";
+				CODE_SIGN_ENTITLEMENTS = "TrackControl/Resources/TrackControl.entitlements";
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = "Manual";
+				COMBINE_HIDPI_IMAGES = "YES";
+				CURRENT_PROJECT_VERSION = "1";
+				ENABLE_HARDENED_RUNTIME = "YES";
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/TrackControl/Core/MultitouchBridge",
+				);
+				INFOPLIST_FILE = "TrackControl/Resources/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = "1.0.0";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.trackcontrol.TrackControl";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_OBJC_BRIDGING_HEADER = "TrackControl/Resources/TrackControl-Bridging-Header.h";
+			};
+			name = Release;
+		};
+		25F4CF84F3CBDC1F3BE161D3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = "Manual";
+				GENERATE_INFOPLIST_FILE = "YES";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.trackcontrol.TrackControlTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TrackControl.app/Contents/MacOS/TrackControl";
+			};
+			name = Debug;
+		};
+		B0586EC91C3AC8FFB689B879 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = "Manual";
+				GENERATE_INFOPLIST_FILE = "YES";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.trackcontrol.TrackControlTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TrackControl.app/Contents/MacOS/TrackControl";
+			};
+			name = Release;
+		};
+		7AA33AAFD0E5514CC42EE210 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = "Manual";
+				GENERATE_INFOPLIST_FILE = "YES";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.trackcontrol.TrackControlUITests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = "TrackControl";
+			};
+			name = Debug;
+		};
+		5E7A1BD65CC76DDAF340679D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = "Manual";
+				GENERATE_INFOPLIST_FILE = "YES";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.trackcontrol.TrackControlUITests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = "TrackControl";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		3D29D9F3A882C4202964FB56 /* Build configuration list for PBXProject "TrackControl" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				855D4B0C75ECD556474FD8F5 /* Debug */,
+				4E74312DBBD620AE1CB5D771 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		77B7F0B11F153C981224DB66 /* Build configuration list for PBXNativeTarget "TrackControl" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C64445A706355AD424B561C0 /* Debug */,
+				D7262BE92F733B7F01C519EC /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		CCE6E5ADEBDE7CE584D3989B /* Build configuration list for PBXNativeTarget "TrackControlTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				25F4CF84F3CBDC1F3BE161D3 /* Debug */,
+				B0586EC91C3AC8FFB689B879 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		670E18F50CFF1FA5D6C15DE6 /* Build configuration list for PBXNativeTarget "TrackControlUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7AA33AAFD0E5514CC42EE210 /* Debug */,
+				5E7A1BD65CC76DDAF340679D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = C0BEA9B409CA87BDB9249C28 /* Project object */;
+}

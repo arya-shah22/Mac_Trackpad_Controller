@@ -1,0 +1,24 @@
+# macOS / Xcode
+.DS_Store
+build/
+DerivedData/
+*.xcarchive
+*.ipa
+*.app
+*.dmg
+*.dSYM.zip
+*.dSYM
+
+# Xcode user-specific files
+xcuserdata/
+*.xcuserstate
+*.xcuserdatad
+project.xcworkspace/xcuserdata/
+
+# Swift / Package Manager
+.build/
+.swiftpm/
+
+# Temporary / local artifacts
+*.log
+/dist/
