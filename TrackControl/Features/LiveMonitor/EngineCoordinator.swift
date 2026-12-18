@@ -46,6 +46,13 @@ public struct HardwareVerificationChecklist: Equatable, Sendable {
     }
 }
 
+public struct InstalledAppSummary: Identifiable, Hashable, Sendable {
+    public var id: String { bundleIdentifier }
+    public let name: String
+    public let bundleIdentifier: String
+    public let url: URL
+}
+
 @MainActor
 @Observable
 public final class EngineCoordinator {
@@ -56,9 +63,12 @@ public final class EngineCoordinator {
     public let gestureEngine: GestureRecognitionEngine
     public let mappingResolver: MappingResolver
     public let actionRegistry: ActionRegistry
+    public let continuousExecutor: ContinuousActionExecutor
+    public let conflictDetector: ConflictDetector
     public let eventInterceptor: NativeEventInterceptor
     public let configurationStore: ConfigurationStore
     public let permissionService: PermissionService
+    public let launchAtLoginService: LaunchAtLoginService
 
     // Observable UI state
     public private(set) var configuration: TrackControlConfiguration
@@ -75,18 +85,28 @@ public final class EngineCoordinator {
     )
     public private(set) var engineState: EngineLifecycleState = .stopped
     public private(set) var isSimulationMode: Bool = false
-    public private(set) var isDryRunMode: Bool = false
+    public var isDryRunMode: Bool = false
     public private(set) var activeProfileResolution: ActiveProfileResolution = ActiveProfileResolution(profile: nil, source: .none)
     public private(set) var foregroundBundleID: String?
+    public private(set) var detectedConflicts: [ConfigurationConflict] = []
+    public private(set) var installedApplications: [InstalledAppSummary] = []
+
+    // Undo / Redo stacks
+    private var undoStack: [TrackControlConfiguration] = []
+    private var redoStack: [TrackControlConfiguration] = []
+    public var canUndo: Bool { !undoStack.isEmpty }
+    public var canRedo: Bool { !redoStack.isEmpty }
 
     // Live telemetry
     public private(set) var activeContacts: [RawTouchContact] = []
     public private(set) var currentZone: TrackpadZone?
     public private(set) var matchingZones: [TrackpadZone] = []
+    public private(set) var gestureLifecycleState: GestureLifecycleState = .idle
     public private(set) var activeModifiers: KeyboardModifierMask = []
     public private(set) var isPhysicallyClicked: Bool = false
     public private(set) var lastPhysicalClick: PhysicalClickEvent?
     public private(set) var lastRecognizedGesture: GestureEvent?
+    public private(set) var lastResolvedMappingName: String?
     public private(set) var lastActionResult: ActionExecutionResult?
     public private(set) var currentDistance: Double = 0
     public private(set) var currentVelocity: Double = 0
@@ -95,6 +115,10 @@ public final class EngineCoordinator {
     public private(set) var recentEvents: [DiagnosticEventRecord] = []
     public private(set) var verificationChecklist = HardwareVerificationChecklist()
     public private(set) var configurationNotice: String?
+
+    // UI navigation & lifecycle hooks
+    public var showOnboarding: Bool = false
+    public var onWindowVisibilityPolicyUpdate: (() -> Void)?
 
     // Internal processing state
     private var initialFingerPositions: [Int32: NormalizedPoint] = [:]
@@ -117,29 +141,69 @@ public final class EngineCoordinator {
         self.gestureEngine = GestureRecognitionEngine(zoneEngine: zoneEngine)
         self.mappingResolver = MappingResolver()
         self.actionRegistry = actionRegistry
+        self.continuousExecutor = ContinuousActionExecutor()
+        self.conflictDetector = ConflictDetector()
         self.eventInterceptor = NativeEventInterceptor()
         self.configurationStore = configurationStore
         self.permissionService = PermissionService()
+        self.launchAtLoginService = LaunchAtLoginService()
 
         let outcome = configurationStore.load()
         self.configuration = outcome.configuration
         self.configurationNotice = outcome.noticeMessage
+        self.showOnboarding = !outcome.configuration.globalSettings.hasCompletedOnboarding
 
         configureCallbacks()
         refreshEnvironmentStatus()
         updateActiveProfile()
+        recomputeConflicts()
         observeForegroundApp()
+        applyAppearancePreference()
     }
+
+    // MARK: - Environment & Lifecycle
 
     public func refreshEnvironmentStatus() {
         permissionStatus = permissionService.currentStatus()
         hardwareStatus = isSimulationMode ? simulatedProvider.probeHardware() : hardwareProvider.probeHardware()
         interceptionStatus = eventInterceptor.status()
+        recomputeConflicts()
+    }
+
+    public func refreshInstalledApplications() {
+        let roots = [
+            URL(fileURLWithPath: "/Applications", isDirectory: true),
+            URL(fileURLWithPath: "/System/Applications", isDirectory: true),
+            URL(fileURLWithPath: "/System/Applications/Utilities", isDirectory: true)
+        ]
+        var seen = Set<String>()
+        var found: [InstalledAppSummary] = []
+        for root in roots {
+            guard let contents = try? FileManager.default.contentsOfDirectory(
+                at: root,
+                includingPropertiesForKeys: nil,
+                options: [.skipsHiddenFiles]
+            ) else { continue }
+            for url in contents where url.pathExtension == "app" {
+                guard let bundle = Bundle(url: url),
+                      let bid = bundle.bundleIdentifier,
+                      seen.insert(bid).inserted else { continue }
+                let name = (bundle.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String)
+                    ?? (bundle.object(forInfoDictionaryKey: "CFBundleName") as? String)
+                    ?? url.deletingPathExtension().lastPathComponent
+                found.append(InstalledAppSummary(name: name, bundleIdentifier: bid, url: url))
+            }
+        }
+        installedApplications = found.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
 
     public func startEngine() {
         refreshEnvironmentStatus()
         updateActiveProfile()
+        guard configuration.globalSettings.isEngineEnabled else {
+            engineState = .stopped
+            return
+        }
 
         eventInterceptor.configureEmergencyShortcut(
             keyCode: configuration.globalSettings.emergencyDisableKeyCode,
@@ -186,6 +250,7 @@ public final class EngineCoordinator {
     public func stopEngine() {
         deadlineTask?.cancel()
         deadlineTask = nil
+        continuousExecutor.cancelAll()
         hardwareProvider.stop()
         simulatedProvider.stop()
         eventInterceptor.stop()
@@ -204,6 +269,7 @@ public final class EngineCoordinator {
 
     public func pauseEngine() {
         guard engineState == .running else { return }
+        continuousExecutor.cancelAll()
         if isSimulationMode {
             simulatedProvider.pause()
         } else {
@@ -218,6 +284,9 @@ public final class EngineCoordinator {
 
     public func resumeEngine() {
         guard engineState == .paused || engineState == .emergencyPaused else { return }
+        if !configuration.globalSettings.isEngineEnabled {
+            mutateConfiguration(recordUndo: false) { $0.globalSettings.isEngineEnabled = true }
+        }
         if isSimulationMode {
             simulatedProvider.resume()
         } else {
@@ -228,10 +297,20 @@ public final class EngineCoordinator {
         appendRecord(kind: .system, summary: "Engine resumed", zoneName: "-", details: "Touch recognition active.", isSimulated: isSimulationMode)
     }
 
+    public func setGlobalEngineEnabled(_ enabled: Bool) {
+        mutateConfiguration(recordUndo: false) { $0.globalSettings.isEngineEnabled = enabled }
+        if enabled {
+            startEngine()
+        } else {
+            stopEngine()
+        }
+    }
+
     public func triggerEmergencyDisable() {
         eventInterceptor.triggerEmergencyFailOpen()
         deadlineTask?.cancel()
         deadlineTask = nil
+        continuousExecutor.cancelAll()
         gestureEngine.reset()
         hardwareProvider.pause()
         simulatedProvider.pause()
@@ -262,6 +341,7 @@ public final class EngineCoordinator {
         recentEvents.removeAll()
         lastPhysicalClick = nil
         lastRecognizedGesture = nil
+        lastResolvedMappingName = nil
         lastActionResult = nil
     }
 
@@ -269,7 +349,195 @@ public final class EngineCoordinator {
         verificationChecklist = HardwareVerificationChecklist()
     }
 
-    // MARK: - Explicit Simulation Generators (Labeled Simulation Mode Only)
+    // MARK: - Atomic Configuration Mutations + Undo/Redo
+
+    @discardableResult
+    public func mutateConfiguration(recordUndo: Bool = true, _ transform: (inout TrackControlConfiguration) -> Void) -> Bool {
+        var candidate = configuration
+        transform(&candidate)
+        do {
+            try configurationStore.save(candidate)
+            if recordUndo {
+                undoStack.append(configuration)
+                if undoStack.count > 40 { undoStack.removeFirst() }
+                redoStack.removeAll()
+            }
+            configuration = candidate
+            configurationNotice = nil
+            updateActiveProfile()
+            recomputeConflicts()
+            applyAppearancePreference()
+            eventInterceptor.configureEmergencyShortcut(
+                keyCode: configuration.globalSettings.emergencyDisableKeyCode,
+                modifiers: configuration.globalSettings.emergencyDisableModifiers
+            )
+            onWindowVisibilityPolicyUpdate?()
+            return true
+        } catch {
+            configurationNotice = error.localizedDescription
+            return false
+        }
+    }
+
+    public func undo() {
+        guard let previous = undoStack.popLast() else { return }
+        do {
+            try configurationStore.save(previous)
+            redoStack.append(configuration)
+            configuration = previous
+            configurationNotice = nil
+            updateActiveProfile()
+            recomputeConflicts()
+            applyAppearancePreference()
+        } catch {
+            configurationNotice = error.localizedDescription
+        }
+    }
+
+    public func redo() {
+        guard let next = redoStack.popLast() else { return }
+        do {
+            try configurationStore.save(next)
+            undoStack.append(configuration)
+            configuration = next
+            configurationNotice = nil
+            updateActiveProfile()
+            recomputeConflicts()
+            applyAppearancePreference()
+        } catch {
+            configurationNotice = error.localizedDescription
+        }
+    }
+
+    public func resetAllZonesToDefault() {
+        mutateConfiguration { cfg in
+            let defaultZones = ZoneEngine.makeDefaultZones(
+                edgeWidth: cfg.devicePreferences.edgeWidthNormalized,
+                cornerSize: cfg.devicePreferences.cornerSizeNormalized
+            )
+            // Keep existing custom zones that don't clash, or replace with 9 defaults cleanly
+            cfg.zones = defaultZones
+            let validZoneIDs = Set(defaultZones.map(\.id))
+            cfg.mappings.removeAll { !validZoneIDs.contains($0.zoneID) }
+        }
+    }
+
+    public func restoreFactoryConfiguration() {
+        do {
+            let defaults = try configurationStore.restoreDefaults()
+            undoStack.append(configuration)
+            redoStack.removeAll()
+            configuration = defaults
+            configurationNotice = "Restored factory default configuration."
+            updateActiveProfile()
+            recomputeConflicts()
+            applyAppearancePreference()
+        } catch {
+            configurationNotice = error.localizedDescription
+        }
+    }
+
+    public func applyStartFromScratchConfiguration() {
+        mutateConfiguration { cfg in
+            cfg.zones = ZoneEngine.makeDefaultZones()
+            cfg.mappings = []
+        }
+    }
+
+    public func completeOnboarding(startEngineNow: Bool) {
+        mutateConfiguration(recordUndo: false) { $0.globalSettings.hasCompletedOnboarding = true }
+        showOnboarding = false
+        if startEngineNow {
+            setGlobalEngineEnabled(true)
+        }
+    }
+
+    public func recomputeConflicts() {
+        detectedConflicts = conflictDetector.detect(
+            configuration: configuration,
+            actionRegistry: actionRegistry,
+            hardwareStatus: hardwareStatus,
+            permissionStatus: permissionStatus
+        )
+    }
+
+    public func resolveConflict(_ conflict: ConfigurationConflict) {
+        switch conflict.category {
+        case .conflictingPriority where conflict.affectedZoneIDs.count == 2:
+            let targetID = conflict.affectedZoneIDs[0]
+            mutateConfiguration { cfg in
+                if let idx = cfg.zones.firstIndex(where: { $0.id == targetID }) {
+                    cfg.zones[idx].priority += 5
+                }
+            }
+        case .duplicateMapping where conflict.affectedMappingIDs.count >= 2:
+            let toDisable = Set(conflict.affectedMappingIDs.dropFirst())
+            mutateConfiguration { cfg in
+                for i in cfg.mappings.indices where toDisable.contains(cfg.mappings[i].id) {
+                    cfg.mappings[i].isEnabled = false
+                }
+            }
+        case .nativeGestureConflict where !conflict.affectedMappingIDs.isEmpty:
+            let ids = Set(conflict.affectedMappingIDs)
+            mutateConfiguration { cfg in
+                for i in cfg.mappings.indices where ids.contains(cfg.mappings[i].id) {
+                    cfg.mappings[i].interceptionPolicy = .passthrough
+                }
+            }
+        case .unsupportedGesture, .missingAction:
+            let ids = Set(conflict.affectedMappingIDs)
+            mutateConfiguration { cfg in
+                for i in cfg.mappings.indices where ids.contains(cfg.mappings[i].id) {
+                    cfg.mappings[i].isEnabled = false
+                }
+            }
+        default:
+            break
+        }
+    }
+
+    public func applyAppearancePreference() {
+        switch configuration.globalSettings.appearance {
+        case .system:
+            NSApp?.appearance = nil
+        case .light:
+            NSApp?.appearance = NSAppearance(named: .aqua)
+        case .dark:
+            NSApp?.appearance = NSAppearance(named: .darkAqua)
+        }
+    }
+
+    // MARK: - Safe Action Testing
+
+    public func testAction(
+        actionTypeID: String,
+        parameters: [String: String],
+        allowDisruptive: Bool = false,
+        isScriptAuthorized: Bool = false
+    ) async -> ActionExecutionResult {
+        guard let action = actionRegistry.action(for: actionTypeID) else {
+            return .failure("Action '\(actionTypeID)' not found.")
+        }
+        if action.metadata.safetyClassification == .disruptive && !allowDisruptive {
+            return .failure("Disruptive actions require explicit confirmation before testing.")
+        }
+        do {
+            try action.validate(parameters: parameters)
+        } catch {
+            return .failure(error.localizedDescription)
+        }
+        let ctx = ActionExecutionContext(
+            parameters: parameters,
+            isDryRun: isDryRunMode,
+            isAuthorizedForScripts: isScriptAuthorized
+        )
+        let res = await action.execute(context: ctx)
+        lastActionResult = res
+        appendRecord(kind: .action, summary: res.message, zoneName: "Action Library", details: actionTypeID, isSimulated: isDryRunMode)
+        return res
+    }
+
+    // MARK: - Explicit Simulation Generators
 
     public func simulateTouchSequence(in zone: TrackpadZone, doubleTap: Bool = false) {
         guard isSimulationMode else { return }
@@ -418,7 +686,6 @@ public final class EngineCoordinator {
         let mergedClick = rawFrame.isPhysicallyClicked || (!rawFrame.isSimulated && physicalMouseDownFromTap)
         let active = rawFrame.activeContacts
 
-        // Track initial positions for thumb guard + distance/duration telemetry
         for contact in active where initialFingerPositions[contact.fingerID] == nil {
             initialFingerPositions[contact.fingerID] = contact.position
         }
@@ -445,7 +712,6 @@ public final class EngineCoordinator {
             isSimulated: rawFrame.isSimulated
         )
 
-        // Update interception context immediately on zone entry
         if let primary = resolvedZone.primaryZone, !active.isEmpty {
             let policy = mappingResolver.interceptionPolicyForTouchStart(
                 zone: primary,
@@ -464,12 +730,12 @@ public final class EngineCoordinator {
                 )
             )
         } else if active.isEmpty {
+            continuousExecutor.cancelAll()
             eventInterceptor.updateContext(
                 InterceptionDecisionContext(isEngineActive: true, emergencyDisabled: false)
             )
         }
 
-        // Physical click down/up attribution & verification tracking
         if mergedClick && !previousClickState, let loc = clickLoc {
             let clickedZoneRes = zoneEngine.resolvePoint(loc, in: configuration.zones)
             let zName = clickedZoneRes.primaryZone?.name ?? "Unmapped Area"
@@ -499,7 +765,6 @@ public final class EngineCoordinator {
         }
         previousClickState = mergedClick
 
-        // Update live touch telemetry & verification checklist
         if !active.isEmpty {
             verificationChecklist.touchDetected = true
             if let p = resolvedZone.resolvedPoint, p.x >= 0, p.x <= 1, p.y >= 0, p.y <= 1 {
@@ -517,7 +782,6 @@ public final class EngineCoordinator {
             sessionStartPoint = nil
         }
 
-        // Throttle high-frequency UI telemetry slightly to keep CPU low (always update on liftoff or click)
         let nowWall = ProcessInfo.processInfo.systemUptime
         if active.isEmpty || mergedClick || (nowWall - lastUIUpdateTimestamp) >= (1.0 / 60.0) {
             lastUIUpdateTimestamp = nowWall
@@ -541,7 +805,6 @@ public final class EngineCoordinator {
             interceptionStatus = eventInterceptor.status()
         }
 
-        // Run gesture recognition engine
         let events = gestureEngine.process(
             frame: enrichedFrame,
             zones: configuration.zones,
@@ -558,6 +821,7 @@ public final class EngineCoordinator {
                 foregroundBundleID: foregroundBundleID
             )
         }
+        gestureLifecycleState = gestureEngine.lifecycleState
 
         handleRecognizedEvents(events)
         scheduleDeadlineTaskIfNeeded(referenceTimestamp: enrichedFrame.timestamp)
@@ -572,6 +836,7 @@ public final class EngineCoordinator {
             try? await Task.sleep(for: .seconds(wait))
             guard !Task.isCancelled, let self else { return }
             let events = self.gestureEngine.advanceTime(to: deadline + 0.001)
+            self.gestureLifecycleState = self.gestureEngine.lifecycleState
             self.handleRecognizedEvents(events)
         }
     }
@@ -593,12 +858,20 @@ public final class EngineCoordinator {
                 activeProfile: activeProfileResolution.profile,
                 foregroundBundleID: foregroundBundleID
             ) {
+                lastResolvedMappingName = mapping.name
                 executeResolvedMapping(mapping, for: event)
             }
         }
     }
 
     private func executeResolvedMapping(_ mapping: GestureMapping, for event: GestureEvent) {
+        var stepSize = mapping.continuousSettings.stepSize
+        if event.isContinuousUpdate {
+            let outcome = continuousExecutor.evaluateStep(mapping: mapping, event: event)
+            guard outcome.executed else { return }
+            stepSize = outcome.adjustedDelta
+        }
+
         if isDryRunMode {
             let res = ActionExecutionResult.success("[Dry Run] Matched '\(mapping.name)' -> \(mapping.actionReference.actionTypeID)")
             lastActionResult = res
@@ -613,15 +886,20 @@ public final class EngineCoordinator {
             return
         }
 
+        let isScriptAuthorized = (mapping.actionReference.parameters["authorized"] == "true") ||
+            configuration.actionDefinitions.contains {
+                $0.actionTypeID == mapping.actionReference.actionTypeID && $0.isUserAuthorized
+            }
+
         let context = ActionExecutionContext(
             event: event,
             mapping: mapping,
             parameters: mapping.actionReference.parameters,
             isDryRun: isDryRunMode,
             isContinuousStep: event.isContinuousUpdate,
-            continuousDelta: -event.delta.dy,
-            stepSize: mapping.continuousSettings.stepSize,
-            isAuthorizedForScripts: false
+            continuousDelta: stepSize,
+            stepSize: stepSize,
+            isAuthorizedForScripts: isScriptAuthorized
         )
 
         Task {
@@ -641,6 +919,7 @@ public final class EngineCoordinator {
         activeContacts = []
         currentZone = nil
         matchingZones = []
+        gestureLifecycleState = .idle
         isPhysicallyClicked = false
         currentDistance = 0
         currentVelocity = 0

@@ -53,45 +53,110 @@ public final class ConfigurationStore: @unchecked Sendable {
     }
 
     public func defaultConfiguration() -> TrackControlConfiguration {
-        let zones = ZoneEngine.makeDefaultZones()
+        let zones = ZoneEngine.makeDefaultZones(edgeWidth: 0.15, cornerSize: 0.15)
         let globalProfile = AppProfile(
             id: Self.globalDefaultProfileID,
             name: "Global Default",
             isEnabled: true,
             isGlobalDefault: true
         )
-        // Phase 1 default diagnostic mappings (data-driven, not hardcoded)
-        let mappings = [
+        let pID = Self.globalDefaultProfileID
+        let continuous = ContinuousSettings(isEnabled: true, stepSize: 0.05, movementThreshold: 0.025, rateLimitSeconds: 0.05)
+
+        let mappings: [GestureMapping] = [
             GestureMapping(
-                name: "Top-Left Double Tap Diagnostic",
-                zoneID: ZoneEngine.topLeftID,
-                gestureType: .doubleTap,
-                fingerCount: 1,
-                actionReference: ActionReference(actionTypeID: DiagnosticLogAction.typeID, parameters: ["label": "Top-Left Double Tap"]),
-                profileID: Self.globalDefaultProfileID,
-                interceptionPolicy: .automatic
+                name: "Top-Left Full Screenshot",
+                zoneID: ZoneEngine.topLeftID, gestureType: .doubleTap,
+                actionReference: ActionReference(actionTypeID: "screenshot.full"),
+                isEnabled: true, profileID: pID, interceptionPolicy: .automatic
             ),
             GestureMapping(
-                name: "Right Edge Press & Swipe Up",
-                zoneID: ZoneEngine.rightEdgeID,
-                gestureType: .pressAndSwipeUp,
-                fingerCount: 1,
-                actionReference: ActionReference(actionTypeID: DiagnosticLogAction.typeID, parameters: ["label": "Right Edge Press+Swipe Up"]),
-                profileID: Self.globalDefaultProfileID,
-                continuousSettings: ContinuousSettings(isEnabled: true),
-                interceptionPolicy: .automatic
+                name: "Top-Right Next Desktop",
+                zoneID: ZoneEngine.topRightID, gestureType: .doubleTap,
+                actionReference: ActionReference(actionTypeID: "spaces.next"),
+                isEnabled: true, profileID: pID, interceptionPolicy: .automatic
+            ),
+            // Disruptive defaults shipped disabled until explicitly enabled by the user
+            GestureMapping(
+                name: "Bottom-Left Sleep MacBook",
+                zoneID: ZoneEngine.bottomLeftID, gestureType: .doubleTap,
+                actionReference: ActionReference(actionTypeID: "system.sleep", parameters: ["confirmDisruptive": "true"]),
+                isEnabled: false, profileID: pID, interceptionPolicy: .automatic
             ),
             GestureMapping(
-                name: "Right Edge Press & Swipe Down",
-                zoneID: ZoneEngine.rightEdgeID,
-                gestureType: .pressAndSwipeDown,
-                fingerCount: 1,
-                actionReference: ActionReference(actionTypeID: DiagnosticLogAction.typeID, parameters: ["label": "Right Edge Press+Swipe Down"]),
-                profileID: Self.globalDefaultProfileID,
-                continuousSettings: ContinuousSettings(isEnabled: true),
-                interceptionPolicy: .automatic
+                name: "Bottom-Right Lock Screen",
+                zoneID: ZoneEngine.bottomRightID, gestureType: .doubleTap,
+                actionReference: ActionReference(actionTypeID: "system.lock_screen", parameters: ["confirmDisruptive": "true"]),
+                isEnabled: false, profileID: pID, interceptionPolicy: .automatic
+            ),
+            GestureMapping(
+                name: "Right Edge Volume Up",
+                zoneID: ZoneEngine.rightEdgeID, gestureType: .pressAndSwipeUp,
+                actionReference: ActionReference(actionTypeID: "audio.volume.up"),
+                isEnabled: true, profileID: pID, continuousSettings: continuous, interceptionPolicy: .automatic
+            ),
+            GestureMapping(
+                name: "Right Edge Volume Down",
+                zoneID: ZoneEngine.rightEdgeID, gestureType: .pressAndSwipeDown,
+                actionReference: ActionReference(actionTypeID: "audio.volume.down"),
+                isEnabled: true, profileID: pID, continuousSettings: continuous, interceptionPolicy: .automatic
+            ),
+            GestureMapping(
+                name: "Left Edge Brightness Up",
+                zoneID: ZoneEngine.leftEdgeID, gestureType: .pressAndSwipeUp,
+                actionReference: ActionReference(actionTypeID: "display.brightness.up"),
+                isEnabled: true, profileID: pID, continuousSettings: continuous, interceptionPolicy: .automatic
+            ),
+            GestureMapping(
+                name: "Left Edge Brightness Down",
+                zoneID: ZoneEngine.leftEdgeID, gestureType: .pressAndSwipeDown,
+                actionReference: ActionReference(actionTypeID: "display.brightness.down"),
+                isEnabled: true, profileID: pID, continuousSettings: continuous, interceptionPolicy: .automatic
+            ),
+            GestureMapping(
+                name: "Left Edge Quick Screenshot",
+                zoneID: ZoneEngine.leftEdgeID, gestureType: .singleTap,
+                actionReference: ActionReference(actionTypeID: "screenshot.full"),
+                isEnabled: true, profileID: pID, interceptionPolicy: .automatic
+            ),
+            GestureMapping(
+                name: "Top Edge Previous Track",
+                zoneID: ZoneEngine.topEdgeID, gestureType: .pressAndSwipeLeft,
+                actionReference: ActionReference(actionTypeID: "media.previous"),
+                isEnabled: true, profileID: pID, interceptionPolicy: .automatic
+            ),
+            GestureMapping(
+                name: "Top Edge Next Track",
+                zoneID: ZoneEngine.topEdgeID, gestureType: .pressAndSwipeRight,
+                actionReference: ActionReference(actionTypeID: "media.next"),
+                isEnabled: true, profileID: pID, interceptionPolicy: .automatic
+            ),
+            GestureMapping(
+                name: "Top Edge Play / Pause",
+                zoneID: ZoneEngine.topEdgeID, gestureType: .doubleTap,
+                actionReference: ActionReference(actionTypeID: "media.toggle"),
+                isEnabled: true, profileID: pID, interceptionPolicy: .automatic
+            ),
+            GestureMapping(
+                name: "Bottom Edge Previous App",
+                zoneID: ZoneEngine.bottomEdgeID, gestureType: .pressAndSwipeLeft,
+                actionReference: ActionReference(actionTypeID: "app.previous"),
+                isEnabled: true, profileID: pID, interceptionPolicy: .automatic
+            ),
+            GestureMapping(
+                name: "Bottom Edge Next App",
+                zoneID: ZoneEngine.bottomEdgeID, gestureType: .pressAndSwipeRight,
+                actionReference: ActionReference(actionTypeID: "app.next"),
+                isEnabled: true, profileID: pID, interceptionPolicy: .automatic
+            ),
+            GestureMapping(
+                name: "Bottom Edge Show Desktop",
+                zoneID: ZoneEngine.bottomEdgeID, gestureType: .doubleTap,
+                actionReference: ActionReference(actionTypeID: "spaces.show_desktop"),
+                isEnabled: true, profileID: pID, interceptionPolicy: .automatic
             )
         ]
+
         return TrackControlConfiguration(
             schemaVersion: TrackControlConfiguration.currentSchemaVersion,
             zones: zones,

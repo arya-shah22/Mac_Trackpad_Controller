@@ -51,14 +51,17 @@ public struct LiveDiagnosticView: View {
     private var headerBanner: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text("TrackControl Diagnostic Monitor")
+                Text("TrackControl Live Monitor")
                     .font(.title2.weight(.semibold))
-                Text("Phase 1 Engine • Built-in Trackpad Telemetry & Click-Zone Verification")
+                Text("Profile: \(coordinator.activeProfileResolution.profile?.name ?? "None") • Lifecycle: \(coordinator.gestureLifecycleState.rawValue)")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
             Spacer()
             HStack(spacing: 8) {
+                Toggle("Dry Run", isOn: $coordinator.isDryRunMode)
+                    .toggleStyle(.button)
+                    .help("Recognize gestures and resolve mappings without executing system actions.")
                 if coordinator.engineState == .running {
                     Button("Pause") { coordinator.pauseEngine() }
                     Button("Stop") { coordinator.stopEngine() }
@@ -253,6 +256,16 @@ public struct LiveDiagnosticView: View {
                 GridRow {
                     Text("Last Gesture:").foregroundStyle(.secondary)
                     Text(coordinator.lastRecognizedGesture?.gestureType.displayName ?? "-")
+                }
+                GridRow {
+                    Text("Resolved Mapping:").foregroundStyle(.secondary)
+                    Text(coordinator.lastResolvedMappingName ?? "-")
+                        .lineLimit(1)
+                }
+                GridRow {
+                    Text("Action Result:").foregroundStyle(.secondary)
+                    Text(coordinator.lastActionResult?.message ?? "-")
+                        .lineLimit(1)
                 }
             }
             .font(.caption)
