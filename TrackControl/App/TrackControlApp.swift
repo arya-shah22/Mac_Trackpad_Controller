@@ -3,13 +3,20 @@
 //  TrackControl
 //
 
+import AppKit
 import SwiftUI
 
 @main
 struct TrackControlApp: App {
     @NSApplicationDelegateAdaptor(TrackControlAppDelegate.self) private var appDelegate
-    @State private var coordinator = EngineCoordinator()
+    @State private var coordinator: EngineCoordinator
     @State private var selectedSection: SidebarSection = .overview
+
+    init() {
+        let safeModeFlag = ProcessInfo.processInfo.arguments.contains("--safe-mode")
+            || NSEvent.modifierFlags.contains(.option)
+        _coordinator = State(initialValue: EngineCoordinator(safeMode: safeModeFlag))
+    }
 
     var body: some Scene {
         WindowGroup("TrackControl", id: "main") {
@@ -21,6 +28,7 @@ struct TrackControlApp: App {
                         selectedSection = section
                     }
                     if coordinator.configuration.globalSettings.isEngineEnabled &&
+                        !coordinator.isSafeMode &&
                         coordinator.engineState == .stopped &&
                         !coordinator.showOnboarding {
                         coordinator.startEngine()

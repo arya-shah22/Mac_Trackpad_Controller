@@ -141,6 +141,9 @@ public final class ActionRegistry: @unchecked Sendable {
         ] {
             register(DeveloperCustomAction(mode: mode))
         }
+
+        // Automation
+        register(AutomationSequenceAction())
     }
 }
 

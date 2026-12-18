@@ -63,8 +63,12 @@ public final class EngineCoordinator {
     public let gestureEngine: GestureRecognitionEngine
     public let mappingResolver: MappingResolver
     public let actionRegistry: ActionRegistry
+    public let automationRunner: AutomationRunner
     public let continuousExecutor: ContinuousActionExecutor
     public let conflictDetector: ConflictDetector
+    public let presetLibrary: PresetLibraryService
+    public let transferService: ConfigurationTransferService
+    public let feedbackService: FeedbackService
     public let eventInterceptor: NativeEventInterceptor
     public let configurationStore: ConfigurationStore
     public let permissionService: PermissionService
@@ -72,6 +76,9 @@ public final class EngineCoordinator {
 
     // Observable UI state
     public private(set) var configuration: TrackControlConfiguration
+    public private(set) var customPresets: [PresetDefinition] = []
+    public private(set) var isSafeMode: Bool = false
+    public var isLiveUIActive: Bool = true
     public private(set) var hardwareStatus: TrackpadHardwareStatus = TrackpadHardwareStatus()
     public private(set) var permissionStatus: PermissionStatus = PermissionStatus()
     public private(set) var interceptionStatus: EventInterceptionStatus = EventInterceptionStatus(
@@ -128,12 +135,15 @@ public final class EngineCoordinator {
     private var physicalMouseDownFromTap: Bool = false
     private var deadlineTask: Task<Void, Never>?
     private var appObserver: NSObjectProtocol?
+    private var lockObserver: NSObjectProtocol?
+    private var unlockObserver: NSObjectProtocol?
     private var lastUIUpdateTimestamp: TimeInterval = 0
     private var simulationClock: TimeInterval = 100.0
 
     public init(
         configurationStore: ConfigurationStore = ConfigurationStore(),
-        actionRegistry: ActionRegistry = ActionRegistry()
+        actionRegistry: ActionRegistry = ActionRegistry(),
+        safeMode: Bool = false
     ) {
         self.hardwareProvider = MultitouchHardwareProvider()
         self.simulatedProvider = SimulatedTrackpadProvider()
@@ -141,24 +151,48 @@ public final class EngineCoordinator {
         self.gestureEngine = GestureRecognitionEngine(zoneEngine: zoneEngine)
         self.mappingResolver = MappingResolver()
         self.actionRegistry = actionRegistry
+        self.automationRunner = AutomationRunner()
         self.continuousExecutor = ContinuousActionExecutor()
         self.conflictDetector = ConflictDetector()
+        self.presetLibrary = PresetLibraryService(configurationStore: configurationStore)
+        self.transferService = ConfigurationTransferService()
+        self.feedbackService = FeedbackService()
         self.eventInterceptor = NativeEventInterceptor()
         self.configurationStore = configurationStore
         self.permissionService = PermissionService()
         self.launchAtLoginService = LaunchAtLoginService()
+        self.isSafeMode = safeMode
 
         let outcome = configurationStore.load()
         self.configuration = outcome.configuration
-        self.configurationNotice = outcome.noticeMessage
-        self.showOnboarding = !outcome.configuration.globalSettings.hasCompletedOnboarding
+        self.customPresets = presetLibrary.loadCustomPresets()
+        self.configurationNotice = safeMode
+            ? "Safe Mode active: gesture recognition and event interception are suspended."
+            : outcome.noticeMessage
+        self.showOnboarding = !outcome.configuration.globalSettings.hasCompletedOnboarding && !safeMode
 
         configureCallbacks()
         refreshEnvironmentStatus()
         updateActiveProfile()
         recomputeConflicts()
         observeForegroundApp()
+        observeScreenLock()
         applyAppearancePreference()
+    }
+
+    @MainActor
+    deinit {
+        if let appObserver {
+            NSWorkspace.shared.notificationCenter.removeObserver(appObserver)
+        }
+        if let lockObserver {
+            DistributedNotificationCenter.default().removeObserver(lockObserver)
+        }
+        if let unlockObserver {
+            DistributedNotificationCenter.default().removeObserver(unlockObserver)
+        }
+        deadlineTask?.cancel()
+        automationRunner.cancelAll()
     }
 
     // MARK: - Environment & Lifecycle
@@ -200,6 +234,11 @@ public final class EngineCoordinator {
     public func startEngine() {
         refreshEnvironmentStatus()
         updateActiveProfile()
+        guard !isSafeMode else {
+            engineState = .paused
+            configurationNotice = "Safe Mode is active. Exit Safe Mode to enable gestures."
+            return
+        }
         guard configuration.globalSettings.isEngineEnabled else {
             engineState = .stopped
             return
@@ -311,12 +350,22 @@ public final class EngineCoordinator {
         deadlineTask?.cancel()
         deadlineTask = nil
         continuousExecutor.cancelAll()
+        automationRunner.cancelAll()
         gestureEngine.reset()
         hardwareProvider.pause()
         simulatedProvider.pause()
         resetLiveTelemetry()
         engineState = .emergencyPaused
         refreshEnvironmentStatus()
+        feedbackService.emitFeedback(
+            payload: FeedbackOverlayPayload(
+                title: "Emergency Disable",
+                subtitle: "Normal trackpad behavior restored",
+                symbolName: "hand.raised.slash.fill",
+                isError: true
+            ),
+            preferences: configuration.globalSettings.feedbackPreferences
+        )
         appendRecord(
             kind: .system,
             summary: "Emergency Disable Triggered",
@@ -324,6 +373,18 @@ public final class EngineCoordinator {
             details: "Event interception released and normal trackpad restored.",
             isSimulated: isSimulationMode
         )
+    }
+
+    public func exitSafeModeAndStart() {
+        isSafeMode = false
+        setGlobalEngineEnabled(true)
+    }
+
+    public func enterSafeMode() {
+        isSafeMode = true
+        stopEngine()
+        engineState = .paused
+        configurationNotice = "Safe Mode active: gesture recognition and interception suspended."
     }
 
     public func toggleSimulationMode(_ enabled: Bool) {
@@ -435,6 +496,93 @@ public final class EngineCoordinator {
         } catch {
             configurationNotice = error.localizedDescription
         }
+    }
+
+    public func restoreLastKnownValidBackup() {
+        do {
+            let restored = try configurationStore.restoreLastKnownValidBackup()
+            undoStack.append(configuration)
+            redoStack.removeAll()
+            configuration = restored
+            configurationNotice = "Restored last known valid backup configuration."
+            updateActiveProfile()
+            recomputeConflicts()
+            applyAppearancePreference()
+        } catch {
+            configurationNotice = error.localizedDescription
+        }
+    }
+
+    public func allPresets() -> [PresetDefinition] {
+        presetLibrary.builtInPresets() + customPresets
+    }
+
+    public func applyPreset(_ preset: PresetDefinition, mode: PresetApplyMode) {
+        if mode == .replace {
+            // Backup automatically before full replacement
+            try? configurationStore.save(configuration)
+            mutateConfiguration { cfg in
+                var next = preset.configuration
+                next.globalSettings = cfg.globalSettings
+                cfg = next
+            }
+        } else {
+            mutateConfiguration { cfg in
+                cfg = presetLibrary.merge(presetConfig: preset.configuration, into: cfg)
+            }
+        }
+        configurationNotice = "Applied preset '\(preset.name)' (\(mode.rawValue))."
+    }
+
+    public func saveCurrentAsCustomPreset(name: String, summary: String) {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        let preset = PresetDefinition(
+            name: trimmed,
+            summary: summary.isEmpty ? "Custom user preset" : summary,
+            isBuiltIn: false,
+            configuration: configuration
+        )
+        customPresets.append(preset)
+        try? presetLibrary.saveCustomPresets(customPresets)
+    }
+
+    public func renameCustomPreset(id: UUID, newName: String) {
+        let trimmed = newName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, let idx = customPresets.firstIndex(where: { $0.id == id }) else { return }
+        customPresets[idx].name = trimmed
+        try? presetLibrary.saveCustomPresets(customPresets)
+    }
+
+    public func deleteCustomPreset(id: UUID) {
+        customPresets.removeAll { $0.id == id }
+        try? presetLibrary.saveCustomPresets(customPresets)
+    }
+
+    public func applyImportPreview(_ report: ImportPreviewReport) {
+        try? configurationStore.save(configuration)
+        _ = mutateConfiguration { cfg in
+            cfg = report.sanitizedConfiguration
+        }
+        configurationNotice = "Imported configuration (\(report.quarantinedScriptOrDisruptiveCount) script/disruptive item(s) quarantined disabled)."
+    }
+
+    public func runAutomationSequence(_ sequence: AutomationSequence, dryRun: Bool? = nil) async -> AutomationRunReport {
+        let report = await automationRunner.execute(
+            sequence: sequence,
+            actionRegistry: actionRegistry,
+            authorizedDefinitions: configuration.actionDefinitions,
+            isDryRun: dryRun ?? isDryRunMode
+        )
+        lastActionResult = report.succeeded ? .success(report.summary) : .failure(report.summary)
+        appendRecord(
+            kind: .action,
+            summary: report.summary,
+            zoneName: "Automation",
+            details: "\(report.stepResults.count) step(s)",
+            isSimulated: dryRun ?? isDryRunMode
+        )
+        return report
     }
 
     public func applyStartFromScratchConfiguration() {
@@ -673,11 +821,46 @@ public final class EngineCoordinator {
     }
 
     public func updateActiveProfile() {
+        let previousProfileID = activeProfileResolution.profile?.id
         activeProfileResolution = mappingResolver.resolveActiveProfile(
             profiles: configuration.profiles,
             manualOverrideID: configuration.globalSettings.manualProfileOverrideID,
             foregroundBundleID: foregroundBundleID
         )
+        if let newProfile = activeProfileResolution.profile,
+           previousProfileID != nil,
+           previousProfileID != newProfile.id {
+            feedbackService.emitFeedback(
+                payload: FeedbackOverlayPayload(
+                    title: "Profile: \(newProfile.name)",
+                    subtitle: activeProfileResolution.source == .manualOverride ? "Manual override" : "App-specific profile",
+                    symbolName: "person.crop.rectangle.stack"
+                ),
+                preferences: configuration.globalSettings.feedbackPreferences
+            )
+        }
+    }
+
+    private func observeScreenLock() {
+        let dnc = DistributedNotificationCenter.default()
+        lockObserver = dnc.addObserver(forName: NSNotification.Name("com.apple.screenIsLocked"), object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                self.continuousExecutor.cancelAll()
+                self.automationRunner.cancelAll()
+                self.eventInterceptor.updateContext(InterceptionDecisionContext(isEngineActive: false))
+                self.hardwareProvider.pause()
+            }
+        }
+        unlockObserver = dnc.addObserver(forName: NSNotification.Name("com.apple.screenIsUnlocked"), object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                self.refreshEnvironmentStatus()
+                if self.configuration.globalSettings.isEngineEnabled && !self.isSafeMode && self.engineState == .running {
+                    self.hardwareProvider.resume()
+                }
+            }
+        }
     }
 
     private func handleIncomingFrame(_ rawFrame: RawTrackpadFrame) {
@@ -783,7 +966,8 @@ public final class EngineCoordinator {
         }
 
         let nowWall = ProcessInfo.processInfo.systemUptime
-        if active.isEmpty || mergedClick || (nowWall - lastUIUpdateTimestamp) >= (1.0 / 60.0) {
+        let shouldPushUI = isLiveUIActive && (active.isEmpty || mergedClick || (nowWall - lastUIUpdateTimestamp) >= (1.0 / 60.0))
+        if shouldPushUI {
             lastUIUpdateTimestamp = nowWall
             activeContacts = active
             currentZone = resolvedZone.primaryZone
@@ -803,6 +987,8 @@ public final class EngineCoordinator {
                 currentVelocity = 0
             }
             interceptionStatus = eventInterceptor.status()
+        } else if active.isEmpty && !activeContacts.isEmpty {
+            activeContacts = []
         }
 
         let events = gestureEngine.process(
@@ -879,6 +1065,31 @@ public final class EngineCoordinator {
             return
         }
 
+        if mapping.actionReference.actionTypeID == AutomationSequenceAction.typeID {
+            let seqID = mapping.actionReference.automationSequenceID
+                ?? UUID(uuidString: mapping.actionReference.parameters["sequenceID"] ?? "")
+            guard let seqID, let seq = configuration.automations.first(where: { $0.id == seqID }) else {
+                let res = ActionExecutionResult.failure("Automation sequence not found.", code: "missing_automation")
+                lastActionResult = res
+                appendRecord(kind: .action, summary: res.message, zoneName: event.startingZoneName, details: mapping.name, isSimulated: event.isSimulated)
+                return
+            }
+            Task {
+                let report = await self.runAutomationSequence(seq, dryRun: self.isDryRunMode)
+                let combinedPrefs = self.mergedFeedbackPreferences(for: mapping)
+                self.feedbackService.emitFeedback(
+                    payload: FeedbackOverlayPayload(
+                        title: seq.name,
+                        subtitle: report.summary,
+                        symbolName: report.succeeded ? "checkmark.circle.fill" : "exclamationmark.triangle.fill",
+                        isError: !report.succeeded
+                    ),
+                    preferences: combinedPrefs
+                )
+            }
+            return
+        }
+
         guard let action = actionRegistry.action(for: mapping.actionReference.actionTypeID) else {
             let res = ActionExecutionResult.failure("Action '\(mapping.actionReference.actionTypeID)' not registered", code: "missing_action")
             lastActionResult = res
@@ -912,7 +1123,29 @@ public final class EngineCoordinator {
                 details: mapping.name,
                 isSimulated: event.isSimulated
             )
+            let combinedPrefs = self.mergedFeedbackPreferences(for: mapping)
+            let symbol = action.metadata.systemIconName
+            self.feedbackService.emitFeedback(
+                payload: FeedbackOverlayPayload(
+                    title: action.metadata.displayName,
+                    subtitle: result.message,
+                    symbolName: symbol,
+                    progressValue: result.displayValue,
+                    isError: !result.succeeded
+                ),
+                preferences: combinedPrefs
+            )
         }
+    }
+
+    private func mergedFeedbackPreferences(for mapping: GestureMapping) -> FeedbackPreferences {
+        let g = configuration.globalSettings.feedbackPreferences
+        let m = mapping.feedbackPreferences
+        return FeedbackPreferences(
+            visualOverlayEnabled: g.visualOverlayEnabled && m.visualOverlayEnabled,
+            hapticEnabled: g.hapticEnabled && m.hapticEnabled,
+            soundEnabled: g.soundEnabled && m.soundEnabled
+        )
     }
 
     private func resetLiveTelemetry() {

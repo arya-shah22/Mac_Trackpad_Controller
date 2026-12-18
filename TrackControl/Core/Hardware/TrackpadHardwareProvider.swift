@@ -137,6 +137,8 @@ public final class MultitouchHardwareProvider: TrackpadHardwareProviding, @unche
     private var lastFrameHandler: (@Sendable (RawTrackpadFrame) -> Void)?
     private var sleepObserver: NSObjectProtocol?
     private var wakeObserver: NSObjectProtocol?
+    private var screenSleepObserver: NSObjectProtocol?
+    private var screenWakeObserver: NSObjectProtocol?
 
     public init() {
         registerPowerObservers()
@@ -147,6 +149,8 @@ public final class MultitouchHardwareProvider: TrackpadHardwareProviding, @unche
         let nc = NSWorkspace.shared.notificationCenter
         if let sleepObserver { nc.removeObserver(sleepObserver) }
         if let wakeObserver { nc.removeObserver(wakeObserver) }
+        if let screenSleepObserver { nc.removeObserver(screenSleepObserver) }
+        if let screenWakeObserver { nc.removeObserver(screenWakeObserver) }
     }
 
     public func probeHardware() -> TrackpadHardwareStatus {
@@ -277,6 +281,19 @@ public final class MultitouchHardwareProvider: TrackpadHardwareProviding, @unche
             guard let handler, !paused else { return }
             TCLog.hardware.info("System woke up; re-attaching built-in trackpad listener")
             try? self.start(onFrame: handler)
+        }
+        screenSleepObserver = nc.addObserver(forName: NSWorkspace.screensDidSleepNotification, object: nil, queue: .main) { [weak self] _ in
+            guard let self else { return }
+            MultitouchCallbackRouter.shared.setPaused(true)
+        }
+        screenWakeObserver = nc.addObserver(forName: NSWorkspace.screensDidWakeNotification, object: nil, queue: .main) { [weak self] _ in
+            guard let self else { return }
+            self.lock.lock()
+            let paused = self.isPaused
+            self.lock.unlock()
+            if !paused {
+                MultitouchCallbackRouter.shared.setPaused(false)
+            }
         }
     }
 }

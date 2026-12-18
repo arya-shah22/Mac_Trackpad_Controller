@@ -238,6 +238,19 @@ public final class ConfigurationStore: @unchecked Sendable {
         return defaults
     }
 
+    public func restoreLastKnownValidBackup() throws -> TrackControlConfiguration {
+        lock.lock()
+        defer { lock.unlock() }
+        guard fileManager.fileExists(atPath: backupURL.path) else {
+            throw ConfigurationError.invalidConfiguration("No backup configuration found yet.")
+        }
+        let data = try Data(contentsOf: backupURL)
+        let (decoded, _) = try decodeAndMigrate(data)
+        try validate(decoded)
+        try writeAtomically(decoded, updateBackup: false)
+        return decoded
+    }
+
     public func validate(_ configuration: TrackControlConfiguration) throws {
         if configuration.schemaVersion <= 0 || configuration.schemaVersion > TrackControlConfiguration.currentSchemaVersion {
             throw ConfigurationError.unsupportedSchemaVersion(configuration.schemaVersion)

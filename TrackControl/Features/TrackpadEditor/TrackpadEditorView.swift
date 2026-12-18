@@ -150,6 +150,7 @@ public struct TrackpadEditorView: View {
                     .onTapGesture {
                         selectedZoneID = zone.id
                     }
+                    .zIndex(isClicked ? 2 : 0)
                     .gesture(
                         DragGesture()
                             .onChanged { value in
@@ -167,13 +168,13 @@ public struct TrackpadEditorView: View {
                     )
                 }
 
-                // Live finger indicators & click marker (rendered cleanly without obscuring zone titles)
+                // Live finger indicators & click marker (rendered cleanly behind clicked zone labels)
                 if let click = coordinator.lastPhysicalClick {
                     Circle()
                         .stroke(Color.accentColor.opacity(0.65), lineWidth: 1.8)
                         .frame(width: 22, height: 22)
                         .position(x: click.location.x * w, y: click.location.y * h)
-                        .zIndex(1)
+                        .zIndex(0.5)
                         .allowsHitTesting(false)
                 }
                 ForEach(coordinator.activeContacts) { c in

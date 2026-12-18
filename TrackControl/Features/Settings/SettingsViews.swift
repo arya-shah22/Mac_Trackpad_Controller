@@ -125,6 +125,16 @@ public struct SettingsView: View {
                     Button("Open Setup Wizard") {
                         coordinator.showOnboarding = true
                     }
+                    Button("Restore Last Valid Backup") {
+                        coordinator.restoreLastKnownValidBackup()
+                    }
+                    Button(coordinator.isSafeMode ? "Exit Safe Mode" : "Enter Safe Mode") {
+                        if coordinator.isSafeMode {
+                            coordinator.exitSafeModeAndStart()
+                        } else {
+                            coordinator.enterSafeMode()
+                        }
+                    }
                     Spacer()
                     Button("Reset All Settings & Mappings", role: .destructive) {
                         confirmResetAlert = true

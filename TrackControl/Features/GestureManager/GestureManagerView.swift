@@ -230,8 +230,23 @@ public struct GestureManagerView: View {
                     }
 
                     // Dynamic action parameters for selected action
-                    if let actionMeta = coordinator.actionRegistry.action(for: m.actionReference.actionTypeID)?.metadata,
-                       !actionMeta.parameters.isEmpty {
+                    if m.actionReference.actionTypeID == AutomationSequenceAction.typeID {
+                        Picker("Automation Sequence", selection: Binding(
+                            get: { m.actionReference.automationSequenceID ?? UUID(uuidString: m.actionReference.parameters["sequenceID"] ?? "") },
+                            set: { seqID in
+                                updateMapping(m.id) {
+                                    $0.actionReference.automationSequenceID = seqID
+                                    $0.actionReference.parameters["sequenceID"] = seqID?.uuidString ?? ""
+                                }
+                            }
+                        )) {
+                            Text("Select Automation...").tag(UUID?.none)
+                            ForEach(coordinator.configuration.automations) { seq in
+                                Text(seq.name).tag(UUID?.some(seq.id))
+                            }
+                        }
+                    } else if let actionMeta = coordinator.actionRegistry.action(for: m.actionReference.actionTypeID)?.metadata,
+                              !actionMeta.parameters.isEmpty {
                         ForEach(actionMeta.parameters) { param in
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(param.title)

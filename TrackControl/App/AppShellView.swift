@@ -10,6 +10,8 @@ public enum SidebarSection: String, CaseIterable, Identifiable, Sendable {
     case trackpadEditor = "Trackpad Editor"
     case gestureManager = "Gesture Manager"
     case actionLibrary = "Action Library"
+    case automations = "Automations"
+    case presets = "Presets & Backup"
     case profiles = "Profiles"
     case liveMonitor = "Live Monitor"
     case conflictManager = "Conflict Manager"
@@ -24,6 +26,8 @@ public enum SidebarSection: String, CaseIterable, Identifiable, Sendable {
         case .trackpadEditor: return "rectangle.dashed.and.paperclip"
         case .gestureManager: return "hand.tap"
         case .actionLibrary: return "bolt.circle"
+        case .automations: return "list.bullet.rectangle.portrait"
+        case .presets: return "square.stack.3d.down.right"
         case .profiles: return "person.crop.rectangle.stack"
         case .liveMonitor: return "waveform.path.ecg.rectangle"
         case .conflictManager: return "exclamationmark.triangle"
@@ -64,9 +68,25 @@ public struct AppShellView: View {
             }
             .navigationSplitViewColumnWidth(min: 190, ideal: 215, max: 250)
         } detail: {
-            detailContent
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(Color(nsColor: .windowBackgroundColor))
+            VStack(spacing: 0) {
+                if coordinator.isSafeMode {
+                    HStack {
+                        Label("Safe Mode Active — Gesture interception and execution are suspended.", systemImage: "shield.lefthalf.filled")
+                            .font(.subheadline.weight(.medium))
+                        Spacer()
+                        Button("Exit Safe Mode & Enable Engine") {
+                            coordinator.exitSafeModeAndStart()
+                        }
+                        .controlSize(.small)
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 8)
+                    .background(Color.orange.opacity(0.18))
+                }
+                detailContent
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(Color(nsColor: .windowBackgroundColor))
+            }
         }
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
@@ -117,6 +137,10 @@ public struct AppShellView: View {
             GestureManagerView(coordinator: coordinator)
         case .actionLibrary:
             ActionLibraryView(coordinator: coordinator)
+        case .automations:
+            AutomationBuilderView(coordinator: coordinator)
+        case .presets:
+            PresetsAndTransferView(coordinator: coordinator)
         case .profiles:
             ProfilesView(coordinator: coordinator)
         case .liveMonitor:

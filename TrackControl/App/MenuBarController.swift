@@ -50,6 +50,7 @@ public final class MenuBarController: NSObject {
             win.isVisible && win.className != "NSStatusBarWindow" && win.level == .normal
         }
         let shouldShowDock = coordinator.configuration.globalSettings.alwaysShowDockIcon || hasOpenWindow
+        coordinator.isLiveUIActive = hasOpenWindow
         let target: NSApplication.ActivationPolicy = shouldShowDock ? .regular : .accessory
         if app.activationPolicy() != target {
             app.setActivationPolicy(target)
